@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bhandar User Manual</title>
+<style>
+@page{size:A4;margin:18mm 17mm 19mm;@bottom-right{content:"Bhandar User Manual  |  " counter(page);font:9pt Arial;color:#68736c}}
+:root{--ink:#17231d;--muted:#5e6a62;--green:#176846;--orange:#df762e;--line:#dce4de;--pale:#f2f6f2}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:10.5pt/1.5 Arial,Helvetica,sans-serif}h1,h2,h3{line-height:1.2;color:var(--ink)}h1{font-size:32pt;margin:0 0 7mm}h2{font-size:19pt;margin:0 0 5mm;border-bottom:2px solid var(--orange);padding-bottom:2mm}h3{font-size:12pt;margin:6mm 0 2mm;color:var(--green)}p{margin:0 0 3mm}ul,ol{margin:2mm 0 4mm;padding-left:7mm}li{margin:1.2mm 0}.cover{height:250mm;display:flex;flex-direction:column;justify-content:center;page-break-after:always}.mark{width:18mm;height:18mm;border-radius:4mm;display:grid;place-items:center;background:var(--orange);color:white;font-size:21pt;font-weight:bold;margin-bottom:12mm}.eyebrow{font:bold 9pt Arial;letter-spacing:2px;color:var(--orange);margin-bottom:5mm}.subtitle{font-size:15pt;color:var(--muted);max-width:145mm}.meta{margin-top:24mm;padding-top:5mm;border-top:1px solid var(--line);font-size:9pt;color:var(--muted)}section{page-break-before:always}section.first{page-break-before:auto}.callout{background:var(--pale);border-left:3px solid var(--green);padding:4mm 5mm;margin:4mm 0}.warning{background:#fff5ee;border-color:var(--orange)}.steps{counter-reset:step;list-style:none;padding:0}.steps li{counter-increment:step;position:relative;padding-left:10mm;min-height:7mm;margin:2.5mm 0}.steps li::before{content:counter(step);position:absolute;left:0;top:0;width:6mm;height:6mm;border-radius:50%;display:grid;place-items:center;background:var(--green);color:white;font-size:9pt;font-weight:bold}table{width:100%;border-collapse:collapse;margin:3mm 0 5mm;font-size:9.5pt}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:2.5mm}th{background:var(--pale);color:var(--green)}code,pre{font:9pt/1.45 "Courier New",monospace}code{background:#f1f3f1;padding:.5mm 1mm;border-radius:1mm}pre{background:#f4f6f4;border:1px solid var(--line);padding:4mm;white-space:pre-wrap;overflow-wrap:anywhere}.small{font-size:9pt;color:var(--muted)}.toc li{margin:2mm 0}.tag{font-weight:bold;color:var(--green)}.footnote{font-size:9pt;color:var(--muted)}@media screen{body{max-width:210mm;margin:10mm auto;padding:15mm;box-shadow:0 5px 35px #ccd4cd}.cover{height:245mm}}
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="mark">ভা</div>
+  <p class="eyebrow">BHANDAR / OPERATIONS GUIDE</p>
+  <h1>User Manual</h1>
+  <p class="subtitle">A practical guide to setting up a store, managing inventory, processing sales, and administering user access.</p>
+  <div class="meta">For store administrators, managers, and cashiers<br>Version 1.0 · December 2026</div>
+</div>
+<section class="first">
+<h2>Contents</h2>
+<ol class="toc"><li>What Bhandar does</li><li>Start the application</li><li>First-time store setup</li><li>Sign in and navigate</li><li>Roles and permissions</li><li>Manage products and stock</li><li>Process a sale</li><li>Reports and printing</li><li>Users and approvals</li><li>Store settings and deletion</li><li>Data, backups, and troubleshooting</li></ol>
+<div class="callout"><strong>Important:</strong> The web app stores operational data in PostgreSQL. Browser refreshes and application restarts do not erase it. Each separate installation/database is a separate store.</div>
+</section>
+<section>
+<h2>1. What Bhandar Does</h2>
+<p>Bhandar is a browser-based inventory and sales system. The application server runs Java/Spring Boot and stores products, users, sales, and stock movements in PostgreSQL.</p>
+<table><tr><th>Part</th><th>Purpose</th></tr><tr><td>Browser</td><td>Store interface used by administrators, managers, and cashiers.</td></tr><tr><td>Spring Boot application</td><td>Validates requests, applies permissions, and performs business operations.</td></tr><tr><td>PostgreSQL database</td><td>Persists store settings and operational records across restarts.</td></tr></table>
+<p>When hosted on a shared server, authorized users can access the same store data from different devices using the server URL. When run locally, it is available at <code>http://localhost:8080</code> on that computer.</p>
+</section>
+<section>
+<h2>2. Start the Application</h2>
+<h3>Docker (recommended)</h3>
+<p>Install Docker Desktop, obtain the project, and run in the project folder:</p>
+<pre>docker compose up --build</pre>
+<p>Open <code>http://localhost:8080</code>. Docker starts PostgreSQL and the application. First launch may take a few minutes while the image is built.</p>
+<h3>Stop and restart</h3>
+<pre>docker compose down</pre>
+<p>This stops the containers and keeps the database volume. Start again with <code>docker compose up</code>.</p>
+<div class="callout warning"><strong>Data deletion warning:</strong> <code>docker compose down -v</code> removes the PostgreSQL data volume and permanently erases the local store. Do not use it just to stop or restart Bhandar.</div>
+<h3>Run the Java app with Maven</h3>
+<p>With Java 21 and Maven installed, start the database first, then run the app:</p>
+<pre>docker compose up -d db
+mvn clean spring-boot:run</pre>
+<p>Keep the database and Maven processes running while using the app. Stop Maven with <code>Ctrl+C</code>.</p>
+</section>
+<section>
+<h2>3. First-Time Store Setup</h2>
+<p>If there is no active administrator account, Bhandar opens the setup wizard instead of sign-in. Enter:</p>
+<ul><li>Store name</li><li>Optional store logo (PNG, JPG, or WebP)</li><li>Administrator display name</li><li>Administrator username</li><li>Password of at least eight characters</li></ul>
+<p>Select <strong>Create administrator</strong>. The account and store profile are saved to PostgreSQL; then the sign-in page is shown. The store name/logo are visible to all authenticated users and appear on printed store documents.</p>
+<div class="callout">Setup is based on whether an active administrator exists. Deleting the store through the Danger Zone removes all accounts and makes setup available again.</div>
+</section>
+<section>
+<h2>4. Sign In and Navigate</h2>
+<ol class="steps"><li>Enter the username and password provided by the administrator.</li><li>Use <strong>Show</strong> beside the password to reveal it temporarily.</li><li>Select <strong>Sign in</strong>. A disabled, pending, or rejected account cannot sign in.</li><li>Use the sidebar to move between Dashboard, Inventory, Billing, Reports, and administrator tools.</li><li>Select <strong>বাংলা</strong> or <strong>English</strong> to change the interface language.</li><li>Select <strong>Log out</strong> when finished. Credentials are cleared from the sign-in form.</li></ol>
+<p>The dashboard summarizes products, stock value, low stock, today's sales, and sales activity. Search in the sidebar can find products by name, ID, or category.</p>
+</section>
+<section>
+<h2>5. Roles and Permissions</h2>
+<table><tr><th>Capability</th><th>Administrator</th><th>Manager</th><th>Cashier</th></tr><tr><td>View products and dashboard</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Process sales and print receipts</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Add/edit products and restock</td><td>Yes</td><td>Yes</td><td>No</td></tr><tr><td>View reports and sales graph</td><td>Yes</td><td>Yes</td><td>No</td></tr><tr><td>Approve/manage users</td><td>Yes</td><td>No</td><td>No</td></tr><tr><td>Change store name/logo</td><td>Yes</td><td>No</td><td>No</td></tr><tr><td>Delete all store data</td><td>Yes</td><td>No</td><td>No</td></tr></table>
+<p>Some operations are enforced by the backend, not just hidden in the interface. Only the administrator manages accounts and store-level settings.</p>
+</section>
+<section>
+<h2>6. Manage Products and Stock</h2>
+<h3>View and search</h3>
+<ol class="steps"><li>Open <strong>Inventory</strong>.</li><li>Search by product name, product ID, or category.</li><li>Review selling price, available quantity, minimum stock, and stock status.</li></ol>
+<h3>Add or edit a product</h3>
+<p>Managers and administrators can select <strong>Add product</strong> or <strong>Edit</strong>. Enter a unique product ID, name, category, purchase cost, selling price, quantity, and minimum stock level, then save. Product prices and stock must be zero or greater.</p>
+<h3>Restock</h3>
+<ol class="steps"><li>Select <strong>Restock</strong> on the product row.</li><li>Enter a positive whole-number quantity and confirm.</li><li>Bhandar increases stock and records the stock movement.</li></ol>
+<p>Low-stock warnings appear when quantity is at or below the product's minimum stock level. Cashiers can view inventory but cannot edit or restock.</p>
+</section>
+<section>
+<h2>7. Process a Sale</h2>
+<ol class="steps"><li>Open <strong>Billing</strong>.</li><li>Search for a product and press <strong>+</strong> to add it. Use <strong>−</strong> to reduce a cart quantity.</li><li>Review the bill total, enter the amount paid, and choose Cash, Card, or Mobile payment.</li><li>Select <strong>Complete sale</strong>.</li><li>If stock is insufficient or payment is less than the total, correct the bill and retry.</li><li>After a successful sale, select <strong>Print receipt</strong> to print the customer receipt.</li></ol>
+<p>Sales, sale items, stock reductions, and stock-movement records are committed together. A failed sale should not partially reduce inventory.</p>
+</section>
+<section>
+<h2>8. Reports and Printing</h2>
+<h3>Reports</h3>
+<p>Managers and administrators can open <strong>Reports</strong> to view today's sales summary, transaction count, units sold, sales graph, best sellers, and low-stock products. Report figures are calculated from saved database sales and inventory data.</p>
+<h3>Print a receipt</h3>
+<p>After a completed sale, select <strong>Print receipt</strong>. The receipt includes store identity, invoice, items, total, amount paid, and change. Allow the browser's print window if prompted.</p>
+<h3>Print a stock list</h3>
+<p>Open <strong>Inventory</strong> and select <strong>Print stock list</strong>. The printable list includes product IDs, names, categories, current quantity, minimum stock, and status.</p>
+</section>
+<section>
+<h2>9. Users and Approvals</h2>
+<h3>Request access</h3>
+<p>New users select <strong>Request access</strong> on the sign-in page, fill in their details, and request Manager or Cashier access. The account remains pending until approved.</p>
+<h3>Approve and manage accounts</h3>
+<ol class="steps"><li>An administrator opens <strong>Users</strong>.</li><li>For a pending request, select <strong>Approve</strong> and choose Manager or Cashier, or select Reject.</li><li>For active accounts, change the role or select Disable.</li><li>Disabled users can be enabled again. Remove permanently is a separate action.</li></ol>
+<p>Accounts that have sales or stock-movement history cannot be permanently removed, preserving audit history. Disable those accounts instead.</p>
+</section>
+<section>
+<h2>10. Store Settings and Deletion</h2>
+<h3>Change store identity</h3>
+<p>Administrators open <strong>Settings</strong> to update the store name or optional logo. The identity is shared with every user of this database and printed on receipts and stock lists.</p>
+<h3>Danger Zone: Delete all store data</h3>
+<div class="callout warning"><strong>Irreversible.</strong> This deletes the users, products, sales, sale items, stock movements, discounts, and custom store profile in the current database.</div>
+<ol class="steps"><li>Open Settings and select <strong>Delete all store data</strong>.</li><li>Re-enter the administrator password.</li><li>Type the exact store name and <code>DELETE STORE</code>.</li><li>Download the final PDF snapshot.</li><li>Confirm permanent deletion. The application returns to first-time setup.</li></ol>
+<p>The PDF is a readable summary, not a restorable PostgreSQL backup. The Danger Zone does not remove physical Docker files; <code>docker compose down -v</code> does, and deletes the entire local database volume.</p>
+</section>
+<section>
+<h2>11. Data and Troubleshooting</h2>
+<table><tr><th>Issue</th><th>What to check</th></tr><tr><td>Page won’t load</td><td>Confirm the app is running and open <code>http://localhost:8080</code>.</td></tr><tr><td>Database connection error</td><td>Start PostgreSQL with <code>docker compose up -d db</code>. For Maven-on-host, use the Compose port mapping and ensure port 5432 is not already occupied.</td></tr><tr><td>Setup page does not appear</td><td>Reload without cache (Ctrl+Shift+R). Check <code>/api/setup/status</code>; setup is required when the response is <code>{"setupRequired":true}</code>.</td></tr><tr><td>Login is rejected</td><td>Check username/password and ensure the account has been approved and enabled.</td></tr><tr><td>PDF/print does not open</td><td>Allow pop-ups for the Bhandar site and use the browser print dialog.</td></tr><tr><td>Need to reset a local test store</td><td>Use the admin Danger Zone. Use <code>docker compose down -v</code> only when intentionally erasing the entire Docker database volume.</td></tr></table>
+<h3>Data handling</h3>
+<ul><li><code>docker compose down</code> stops containers but preserves PostgreSQL data.</li><li><code>docker compose down -v</code> deletes the PostgreSQL data volume.</li><li>Do not expose PostgreSQL's port to the public internet.</li><li>For a shared production deployment, use HTTPS, private database networking, secure secrets, and regular restorable database backups.</li></ul>
+<p class="footnote">This manual describes the Bhandar build as of December 2026. Features may vary in later versions.</p>
+</section>
+</body>
+</html>

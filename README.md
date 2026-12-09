@@ -2,6 +2,10 @@
 
 Bhandar is a Java OOP web-based inventory management system for product management, stock control, billing, reporting, and role-based access.
 
+## User Manual
+
+Download or view the [Bhandar User Manual PDF](docs/Bhandar%20User%20Manual.pdf). The editable print-ready source is [user-manual.html](docs/user-manual.html).
+
 ## Technology
 
 - Java 21 and Spring Boot
