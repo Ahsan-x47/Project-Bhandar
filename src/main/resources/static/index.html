@@ -11,6 +11,9 @@
     .password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--blue);font-size:12px;padding:4px 6px}
     #site-dialog{position:fixed;inset:0;z-index:10;background:rgba(31,31,31,.25);backdrop-filter:blur(8px)}
     .store-logo{width:32px;height:32px;border-radius:10px;object-fit:contain;flex:none}
+    .topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+    .manual-link{text-decoration:none;white-space:nowrap}
+    @media(max-width:480px){.topbar{height:auto;flex-wrap:wrap}.topbar-actions{margin-left:auto}}
   </style>
 </head>
 <body>
@@ -28,6 +31,7 @@
       <p id="login-error" class="error"></p>
       <button class="button primary" type="submit" data-i18n="signIn">Sign in</button>
       <button id="request-access" class="text-button" type="button">Request access</button>
+      <a class="text-button" href="/user-manual.pdf" target="_blank" rel="noopener" data-i18n="userManual">User manual</a>
       <button id="login-language" class="text-button" type="button">বাংলা</button>
     </form>
   </div>
@@ -45,6 +49,7 @@
       <label>Password<span class="password-field"><input id="setup-password" name="password" type="password" minlength="8" autocomplete="new-password" required><button id="setup-show-password" class="password-toggle" type="button">Show</button></span></label>
       <p id="setup-error" class="error"></p>
       <button class="button primary" type="submit">Create administrator</button>
+      <a class="text-button" href="/user-manual.pdf" target="_blank" rel="noopener" data-i18n="userManual">User manual</a>
     </form>
   </div>
 
@@ -59,7 +64,7 @@
       <div class="sidebar-bottom"><span id="user-role"></span><button id="logout" class="text-button" data-i18n="logout">Log out</button></div>
     </aside>
     <main class="main">
-      <header class="topbar"><div><p class="eyebrow">BHANDAR / <span data-i18n="workspace">WORKSPACE</span></p><h2 id="page-title">Dashboard</h2></div><button id="language" class="button secondary">বাংলা</button></header>
+      <header class="topbar"><div><p class="eyebrow">BHANDAR / <span data-i18n="workspace">WORKSPACE</span></p><h2 id="page-title">Dashboard</h2></div><div class="topbar-actions"><a class="button secondary manual-link" href="/user-manual.pdf" target="_blank" rel="noopener" data-i18n="userManual">User manual</a><button id="language" class="button secondary">বাংলা</button></div></header>
       <div id="content"></div>
     </main>
   </div>
