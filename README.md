@@ -20,7 +20,7 @@ Bhandar is a Java OOP web-based inventory management system for product manageme
 This is the easiest way for another person to run Bhandar. They only need Docker Desktop.
 
 ```bash
-git clone <github-repository-url>
+git clone <https://github.com/Ahsan-x47/Project-Bhandar.git>
 cd "Project Bhandar"
 docker compose up --build
 ```
