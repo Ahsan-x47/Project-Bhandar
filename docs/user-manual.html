@@ -55,11 +55,11 @@ mvn clean spring-boot:run</pre>
 <section>
 <h2>4. Sign In and Navigate</h2>
 <ol class="steps"><li>Enter the username and password provided by the administrator.</li><li>Use <strong>Show</strong> beside the password to reveal it temporarily.</li><li>Select <strong>Sign in</strong>. A disabled, pending, or rejected account cannot sign in.</li><li>Use the sidebar to move between Dashboard, Inventory, Billing, Reports, and administrator tools.</li><li>Select <strong>বাংলা</strong> or <strong>English</strong> to change the interface language.</li><li>Select <strong>Log out</strong> when finished. Credentials are cleared from the sign-in form.</li></ol>
-<p>The dashboard summarizes products, stock value, low stock, today's sales, and sales activity. Search in the sidebar can find products by name, ID, or category.</p>
+<p>The dashboard summarizes products, stock value, low stock, today's sales, and sales activity. Managers and administrators also see recent sales and can select <strong>View all</strong> to open sales history. Search in the sidebar can find products by name, ID, or category.</p>
 </section>
 <section>
 <h2>5. Roles and Permissions</h2>
-<table><tr><th>Capability</th><th>Administrator</th><th>Manager</th><th>Cashier</th></tr><tr><td>View products and dashboard</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Process sales and print receipts</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Add/edit products and restock</td><td>Yes</td><td>Yes</td><td>No</td></tr><tr><td>View reports and sales graph</td><td>Yes</td><td>Yes</td><td>No</td></tr><tr><td>Approve/manage users</td><td>Yes</td><td>No</td><td>No</td></tr><tr><td>Change store name/logo</td><td>Yes</td><td>No</td><td>No</td></tr><tr><td>Delete all store data</td><td>Yes</td><td>No</td><td>No</td></tr></table>
+<table><tr><th>Capability</th><th>Administrator</th><th>Manager</th><th>Cashier</th></tr><tr><td>View products and dashboard</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Process sales and print receipts</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Add/edit products and restock</td><td>Yes</td><td>Yes</td><td>No</td></tr><tr><td>View reports, sales graph, and history</td><td>Yes</td><td>Yes</td><td>No</td></tr><tr><td>Approve/manage users</td><td>Yes</td><td>No</td><td>No</td></tr><tr><td>Change store name/logo</td><td>Yes</td><td>No</td><td>No</td></tr><tr><td>Delete all store data</td><td>Yes</td><td>No</td><td>No</td></tr></table>
 <p>Some operations are enforced by the backend, not just hidden in the interface. Only the administrator manages accounts and store-level settings.</p>
 </section>
 <section>
@@ -81,6 +81,8 @@ mvn clean spring-boot:run</pre>
 <h2>8. Reports and Printing</h2>
 <h3>Reports</h3>
 <p>Managers and administrators can open <strong>Reports</strong> to view today's sales summary, transaction count, units sold, sales graph, best sellers, and low-stock products. Report figures are calculated from saved database sales and inventory data.</p>
+<h3>Sales history</h3>
+<p>Managers and administrators can open <strong>Sales history</strong> from the sidebar or the dashboard's <strong>View all</strong> button. The page lists sales from the last 30 days by default. Choose a date range and search by invoice number, customer, or cashier; results are paginated newest first. Cashiers cannot access sales history.</p>
 <h3>Print a receipt</h3>
 <p>After a completed sale, select <strong>Print receipt</strong>. The receipt includes store identity, invoice, items, total, amount paid, and change. Allow the browser's print window if prompted.</p>
 <h3>Print a stock list</h3>

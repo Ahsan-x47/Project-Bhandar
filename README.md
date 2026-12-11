@@ -36,7 +36,7 @@ Download or view the [Bhandar User Manual PDF](docs/Bhandar%20User%20Manual.pdf)
 ## Roles
 
 - **System administrator:** user accounts, roles, and system maintenance
-- **Manager:** products, prices, stock, discounts, reports, and permissions
+- **Manager:** products, prices, stock, discounts, reports, sales history, and permissions
 - **Cashier:** product search, cart, billing, and completed sales
 
 ## Run with Docker

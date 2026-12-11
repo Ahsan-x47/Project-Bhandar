@@ -5,6 +5,7 @@ import com.bhandar.user.SessionUser;
 import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -17,6 +18,13 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/reports")
 public class ReportController {
+    private static final String SALES_FILTER = """
+             WHERE s.created_at >= ? AND s.created_at < (?::date + INTERVAL '1 day')
+               AND (? = '' OR LOWER(s.invoice_number) LIKE ?
+                    OR LOWER(COALESCE(s.customer_name, '')) LIKE ?
+                    OR LOWER(u.display_name) LIKE ?)
+            """;
+
     private final JdbcTemplate jdbc;
 
     public ReportController(JdbcTemplate jdbc) {
@@ -45,6 +53,53 @@ public class ReportController {
                 FROM sales WHERE created_at >= ? AND created_at < (?::date + INTERVAL '1 day')
                 ORDER BY created_at DESC
                 """, from, to);
+    }
+
+    @GetMapping("/recent-sales")
+    public List<Map<String, Object>> recentSales(@RequestParam(defaultValue = "5") int limit,
+                                                 HttpSession session) {
+        requireManager(session);
+        return jdbc.queryForList("""
+                SELECT s.invoice_number, s.customer_name, u.display_name AS cashier_name,
+                       s.total_amount, s.payment_method, s.created_at
+                FROM sales s JOIN app_users u ON u.id = s.cashier_id
+                ORDER BY s.created_at DESC, s.id DESC LIMIT ?
+                """, Math.min(Math.max(limit, 1), 10));
+    }
+
+    @GetMapping("/sales-history")
+    public SalesHistoryPage salesHistory(@RequestParam LocalDate from, @RequestParam LocalDate to,
+                                         @RequestParam(defaultValue = "") String search,
+                                         @RequestParam(defaultValue = "0") int page,
+                                         @RequestParam(defaultValue = "25") int size,
+                                         HttpSession session) {
+        requireManager(session);
+        if (from.isAfter(to)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Start date must not be after end date");
+        }
+        if (page < 0 || size < 1 || size > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid sales history page");
+        }
+
+        var term = search.trim().toLowerCase(Locale.ROOT);
+        if (term.length() > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search text is too long");
+        }
+        var pattern = "%" + term + "%";
+        var total = jdbc.queryForObject("""
+                SELECT COUNT(*)
+                FROM sales s JOIN app_users u ON u.id = s.cashier_id
+                """ + SALES_FILTER, Long.class, from, to, term, pattern, pattern, pattern);
+        var offset = (long) page * size;
+        var items = jdbc.queryForList("""
+                SELECT s.invoice_number, s.customer_name, u.display_name AS cashier_name,
+                       s.subtotal, s.discount_amount, s.total_amount, s.payment_method, s.created_at
+                FROM sales s JOIN app_users u ON u.id = s.cashier_id
+                """ + SALES_FILTER + """
+                ORDER BY s.created_at DESC, s.id DESC
+                LIMIT ? OFFSET ?
+                """, from, to, term, pattern, pattern, pattern, size, offset);
+        return new SalesHistoryPage(items, total, page, size);
     }
 
     @GetMapping("/best-sellers")
@@ -85,4 +140,6 @@ public class ReportController {
         }
         return user;
     }
+
+    public record SalesHistoryPage(List<Map<String, Object>> items, long total, int page, int size) {}
 }
