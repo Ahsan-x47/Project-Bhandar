@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS sales (
     invoice_number VARCHAR(40) NOT NULL UNIQUE,
     cashier_id BIGINT NOT NULL REFERENCES app_users(id),
     customer_name VARCHAR(160),
+    customer_phone VARCHAR(40),
     subtotal NUMERIC(12, 2) NOT NULL CHECK (subtotal >= 0),
     discount_amount NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (discount_amount >= 0),
     total_amount NUMERIC(12, 2) NOT NULL CHECK (total_amount >= 0),
@@ -78,6 +79,8 @@ CREATE TABLE IF NOT EXISTS sales (
     payment_method VARCHAR(30) NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS customer_phone VARCHAR(40);
 
 CREATE TABLE IF NOT EXISTS sale_items (
     id BIGSERIAL PRIMARY KEY,

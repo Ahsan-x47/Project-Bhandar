@@ -74,7 +74,7 @@ mvn clean spring-boot:run</pre>
 </section>
 <section>
 <h2>7. Process a Sale</h2>
-<ol class="steps"><li>Open <strong>Billing</strong>.</li><li>Search for a product and press <strong>+</strong> to add it. Use <strong>−</strong> to reduce a cart quantity.</li><li>Review the bill total, enter the amount paid, and choose Cash, Card, or Mobile payment.</li><li>Select <strong>Complete sale</strong>.</li><li>If stock is insufficient or payment is less than the total, correct the bill and retry.</li><li>After a successful sale, select <strong>Print receipt</strong> to print the customer receipt.</li></ol>
+<ol class="steps"><li>Open <strong>Billing</strong>.</li><li>Search for a product and press <strong>+</strong> to add it. Use <strong>−</strong> to reduce a cart quantity.</li><li>Optionally enter the customer's name and phone number.</li><li>Review the bill total, enter the amount paid, and choose Cash, Card, or Mobile payment.</li><li>Select <strong>Complete sale</strong>.</li><li>If stock is insufficient or payment is less than the total, correct the bill and retry.</li><li>After a successful sale, select <strong>Print receipt</strong>. The receipt includes any customer details provided.</li></ol>
 <p>Sales, sale items, stock reductions, and stock-movement records are committed together. A failed sale should not partially reduce inventory.</p>
 </section>
 <section>
@@ -84,7 +84,7 @@ mvn clean spring-boot:run</pre>
 <h3>Sales history</h3>
 <p>Managers and administrators can open <strong>Sales history</strong> from the sidebar or the dashboard's <strong>View all</strong> button. The page lists sales from the last 30 days by default. Choose a date range and search by invoice number, customer, or cashier; results are paginated newest first. Cashiers cannot access sales history.</p>
 <h3>Print a receipt</h3>
-<p>After a completed sale, select <strong>Print receipt</strong>. The receipt includes store identity, invoice, items, total, amount paid, and change. Allow the browser's print window if prompted.</p>
+<p>After a completed sale, select <strong>Print receipt</strong>. The receipt includes store identity, invoice, any customer name and phone number provided, items, total, amount paid, and change. Allow the browser's print window if prompted.</p>
 <h3>Print a stock list</h3>
 <p>Open <strong>Inventory</strong> and select <strong>Print stock list</strong>. The printable list includes product IDs, names, categories, current quantity, minimum stock, and status.</p>
 </section>

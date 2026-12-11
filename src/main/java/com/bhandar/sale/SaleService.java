@@ -25,6 +25,8 @@ public class SaleService {
 
     @Transactional
     public SaleResult complete(SaleRequest request, SessionUser cashier) {
+        var customerName = normalizeOptional(request.customerName());
+        var customerPhone = normalizeOptional(request.customerPhone());
         var subtotal = BigDecimal.ZERO;
         var lockedProducts = new java.util.LinkedHashMap<Long, Product>();
         var requestedQuantities = new java.util.LinkedHashMap<Long, Long>();
@@ -56,10 +58,10 @@ public class SaleService {
 
         var invoice = "INV-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         var saleId = jdbc.queryForObject("""
-                INSERT INTO sales(invoice_number, cashier_id, customer_name, subtotal, discount_amount,
+                INSERT INTO sales(invoice_number, cashier_id, customer_name, customer_phone, subtotal, discount_amount,
                     total_amount, paid_amount, change_amount, payment_method)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
-                """, Long.class, invoice, cashier.id(), request.customerName(), subtotal, discount, total,
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
+                """, Long.class, invoice, cashier.id(), customerName, customerPhone, subtotal, discount, total,
                 paid, paid.subtract(total), request.paymentMethod());
 
         for (var item : request.items()) {
@@ -80,7 +82,15 @@ public class SaleService {
                     VALUES (?, ?, 'SALE', ?, ?, ?, ?)
                     """, product.id(), cashier.id(), quantitySold, quantityAfter, saleId, invoice);
         }
-        return new SaleResult(invoice, subtotal, discount, total, paid, paid.subtract(total), request.paymentMethod(),
-                OffsetDateTime.now());
+        return new SaleResult(invoice, customerName, customerPhone, subtotal, discount, total, paid,
+                paid.subtract(total), request.paymentMethod(), OffsetDateTime.now());
+    }
+
+    private static String normalizeOptional(String value) {
+        if (value == null) {
+            return null;
+        }
+        var normalized = value.trim();
+        return normalized.isEmpty() ? null : normalized;
     }
 }

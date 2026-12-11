@@ -65,7 +65,7 @@ dashboard = async () => {
     if (state.view !== 'dashboard' || !dashboardUser || state.user !== dashboardUser || dashboardUser.role === 'CASHIER') return;
 
     $('#content').insertAdjacentHTML('beforeend', `
-        <section class="card">
+        <section class="card" style="margin-top:16px">
             <div class="section-title">
                 <h3>${t('recentSales')}</h3>
                 <button class="button secondary" data-view="salesHistory">${t('viewAll')}</button>
