@@ -4,12 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bhandar</title>
+  <script src="/theme.js"></script>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/dark-mode.css">
   <style>
     .password-field{display:flex;align-items:stretch;position:relative}
     .password-field input{width:100%;padding-right:62px}
     .password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--blue);font-size:12px;padding:4px 6px}
-    #site-dialog{position:fixed;inset:0;z-index:10;background:rgba(31,31,31,.25);backdrop-filter:blur(8px)}
+    #site-dialog{position:fixed;inset:0;z-index:10;background:var(--dialog-overlay,rgba(31,31,31,.25));backdrop-filter:blur(8px)}
     .store-logo{width:32px;height:32px;border-radius:10px;object-fit:contain;flex:none}
     .topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
     .manual-link{text-decoration:none;white-space:nowrap}
@@ -18,11 +20,11 @@
 </head>
 <body>
   <div id="startup" class="auth-shell">
-    <div class="auth-card"><div class="brand-mark">ভা</div><p class="eyebrow">BHANDAR</p><p id="startup-message" class="muted">Checking store setup...</p><button id="startup-retry" class="button primary hidden" type="button">Retry</button></div>
+    <div class="auth-card"><div class="auth-brand-row"><div class="brand-mark">ভা</div><button class="button secondary theme-toggle" data-theme-toggle type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">☾</button></div><p class="eyebrow">BHANDAR</p><p id="startup-message" class="muted">Checking store setup...</p><button id="startup-retry" class="button primary hidden" type="button">Retry</button></div>
   </div>
   <div id="login" class="auth-shell hidden">
     <form id="login-form" class="auth-card">
-      <div class="brand-mark">ভা</div>
+      <div class="auth-brand-row"><div class="brand-mark">ভা</div><button class="button secondary theme-toggle" data-theme-toggle type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">☾</button></div>
       <p class="eyebrow">BHANDAR</p>
       <h1 data-i18n="signIn">Sign in to your store</h1>
       <p class="muted" data-i18n="signInHint">Inventory, sales and reports in one place.</p>
@@ -38,7 +40,7 @@
 
   <div id="setup" class="auth-shell hidden">
     <form id="setup-form" class="auth-card">
-      <div class="brand-mark">ভা</div>
+      <div class="auth-brand-row"><div class="brand-mark">ভা</div><button class="button secondary theme-toggle" data-theme-toggle type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">☾</button></div>
       <p class="eyebrow">BHANDAR / SETUP</p>
       <h1>Set up your store</h1>
       <p class="muted">Create the first administrator account and store profile.</p>
@@ -55,7 +57,7 @@
 
   <div id="shell" class="shell hidden">
     <aside class="sidebar">
-      <div class="brand"><div class="brand-mark" id="store-logo-mark">ভা</div><img id="store-logo" class="store-logo hidden" alt=""><div><strong id="store-name">Bhandar</strong><small data-i18n="storeSystem">Inventory and sales</small></div></div>
+      <div class="brand"><div class="brand-mark" id="store-logo-mark">ভা</div><img id="store-logo" class="store-logo hidden" alt=""><div><strong id="store-name">Bhandar</strong><small data-i18n="storeSystem">Inventory and sales</small></div><button class="button secondary theme-toggle" data-theme-toggle type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">☾</button></div>
       <input id="quick-search" class="quick-search" data-i18n-placeholder="search" placeholder="Quick search..."><nav id="nav">
         <p class="nav-group" data-i18n="overview">Overview</p><button data-view="dashboard" class="nav-item active" data-i18n="dashboard">Dashboard</button>
         <p class="nav-group" data-i18n="manage">Manage</p><button data-view="inventory" class="nav-item" data-i18n="inventory">Inventory</button><button data-view="billing" class="nav-item" data-i18n="billing">Billing</button>
@@ -64,7 +66,7 @@
       <div class="sidebar-bottom"><span id="user-role"></span><button id="logout" class="text-button" data-i18n="logout">Log out</button></div>
     </aside>
     <main class="main">
-      <header class="topbar"><div><p class="eyebrow">BHANDAR / <span data-i18n="workspace">WORKSPACE</span></p><h2 id="page-title">Dashboard</h2></div><div class="topbar-actions"><a class="button secondary manual-link" href="/user-manual.pdf" target="_blank" rel="noopener" data-i18n="userManual">User manual</a><button id="language" class="button secondary">বাংলা</button></div></header>
+      <header class="topbar"><div><p class="eyebrow">BHANDAR / <span data-i18n="workspace">WORKSPACE</span></p><h2 id="page-title">Dashboard</h2></div><div class="topbar-actions"><a class="button secondary manual-link" href="/user-manual.pdf" target="_blank" rel="noopener" data-i18n="userManual">User manual</a><button id="language" class="button secondary">বাংলা</button><button class="button secondary theme-toggle mobile-theme-toggle" data-theme-toggle type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">☾</button></div></header>
       <div id="content"></div>
     </main>
   </div>
