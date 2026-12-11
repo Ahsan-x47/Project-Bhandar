@@ -27,12 +27,14 @@ public class SaleService {
     public SaleResult complete(SaleRequest request, SessionUser cashier) {
         var subtotal = BigDecimal.ZERO;
         var lockedProducts = new java.util.LinkedHashMap<Long, Product>();
+        var requestedQuantities = new java.util.LinkedHashMap<Long, Long>();
         for (var item : request.items()) {
             var product = lockedProducts.computeIfAbsent(item.productId(), products::lock);
             if (!product.active()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, product.name() + " is inactive");
             }
-            if (product.quantity() < item.quantity()) {
+            var requestedQuantity = requestedQuantities.merge(item.productId(), (long) item.quantity(), Long::sum);
+            if (product.quantity() < requestedQuantity) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
                         product.name() + " has only " + product.quantity() + " available");
             }
@@ -67,12 +69,16 @@ public class SaleService {
                     INSERT INTO sale_items(sale_id, product_id, product_name, quantity, unit_price, line_total)
                     VALUES (?, ?, ?, ?, ?, ?)
                     """, saleId, product.id(), product.name(), item.quantity(), product.sellingPrice(), lineTotal);
-            var quantityAfter = product.quantity() - item.quantity();
+        }
+        for (var entry : requestedQuantities.entrySet()) {
+            var product = lockedProducts.get(entry.getKey());
+            var quantitySold = Math.toIntExact(entry.getValue());
+            var quantityAfter = product.quantity() - quantitySold;
             products.changeQuantity(product.id(), quantityAfter);
             jdbc.update("""
                     INSERT INTO stock_movements(product_id, user_id, movement_type, quantity, quantity_after, reference_id, note)
                     VALUES (?, ?, 'SALE', ?, ?, ?, ?)
-                    """, product.id(), cashier.id(), item.quantity(), quantityAfter, saleId, invoice);
+                    """, product.id(), cashier.id(), quantitySold, quantityAfter, saleId, invoice);
         }
         return new SaleResult(invoice, subtotal, discount, total, paid, paid.subtract(total), request.paymentMethod(),
                 OffsetDateTime.now());
