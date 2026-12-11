@@ -1,6 +1,7 @@
 package com.bhandar.report;
 
 import com.bhandar.auth.AuthController;
+import com.bhandar.user.Role;
 import com.bhandar.user.SessionUser;
 import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
@@ -23,6 +24,7 @@ public class ReportController {
                AND (? = '' OR LOWER(s.invoice_number) LIKE ?
                     OR LOWER(COALESCE(s.customer_name, '')) LIKE ?
                     OR LOWER(u.display_name) LIKE ?)
+               AND (? = FALSE OR s.cashier_id = ?)
             """;
 
     private final JdbcTemplate jdbc;
@@ -34,13 +36,16 @@ public class ReportController {
     @GetMapping("/summary")
     public Map<String, Object> summary(@RequestParam LocalDate from, @RequestParam LocalDate to,
                                        HttpSession session) {
-        requireManager(session);
+        var user = requireDashboardAccess(session);
+        var cashierOnly = user.role() == Role.CASHIER;
         return jdbc.queryForMap("""
                 SELECT COALESCE(SUM(total_amount), 0) AS total_sales,
                        COUNT(*) AS completed_transactions,
                        COALESCE(SUM((SELECT SUM(quantity) FROM sale_items si WHERE si.sale_id = s.id)), 0) AS units_sold
-                FROM sales s WHERE created_at >= ? AND created_at < (?::date + INTERVAL '1 day')
-                """, from, to);
+                FROM sales s
+                WHERE s.created_at >= ? AND s.created_at < (?::date + INTERVAL '1 day')
+                  AND (? = FALSE OR s.cashier_id = ?)
+                """, from, to, cashierOnly, user.id());
     }
 
     @GetMapping("/sales")
@@ -73,7 +78,8 @@ public class ReportController {
                                          @RequestParam(defaultValue = "0") int page,
                                          @RequestParam(defaultValue = "25") int size,
                                          HttpSession session) {
-        requireManager(session);
+        var user = AuthController.current(session);
+        var cashierOnly = user.role() == Role.CASHIER;
         if (from.isAfter(to)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Start date must not be after end date");
         }
@@ -89,7 +95,7 @@ public class ReportController {
         var total = jdbc.queryForObject("""
                 SELECT COUNT(*)
                 FROM sales s JOIN app_users u ON u.id = s.cashier_id
-                """ + SALES_FILTER, Long.class, from, to, term, pattern, pattern, pattern);
+                """ + SALES_FILTER, Long.class, from, to, term, pattern, pattern, pattern, cashierOnly, user.id());
         var offset = (long) page * size;
         var items = jdbc.queryForList("""
                 SELECT s.invoice_number, s.customer_name, u.display_name AS cashier_name,
@@ -98,7 +104,7 @@ public class ReportController {
                 """ + SALES_FILTER + """
                 ORDER BY s.created_at DESC, s.id DESC
                 LIMIT ? OFFSET ?
-                """, from, to, term, pattern, pattern, pattern, size, offset);
+                """, from, to, term, pattern, pattern, pattern, cashierOnly, user.id(), size, offset);
         return new SalesHistoryPage(items, total, page, size);
     }
 
@@ -124,13 +130,23 @@ public class ReportController {
     @GetMapping("/sales-series")
     public List<Map<String, Object>> salesSeries(@RequestParam LocalDate from, @RequestParam LocalDate to,
                                                  HttpSession session) {
-        requireManager(session);
+        var user = requireDashboardAccess(session);
+        var cashierOnly = user.role() == Role.CASHIER;
         return jdbc.queryForList("""
                 SELECT created_at::date AS sales_date, COALESCE(SUM(total_amount), 0) AS total_sales
                 FROM sales
                 WHERE created_at >= ? AND created_at < (?::date + INTERVAL '1 day')
+                  AND (? = FALSE OR cashier_id = ?)
                 GROUP BY created_at::date ORDER BY sales_date
-                """, from, to);
+                """, from, to, cashierOnly, user.id());
+    }
+
+    private static SessionUser requireDashboardAccess(HttpSession session) {
+        var user = AuthController.current(session);
+        if (!user.canViewReports() && user.role() != Role.CASHIER) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Manager permission required");
+        }
+        return user;
     }
 
     private static SessionUser requireManager(HttpSession session) {

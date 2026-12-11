@@ -1,5 +1,6 @@
 Object.assign(text.en, {
     salesHistory: 'Sales history',
+    mySales: 'My sales',
     recentSales: 'Recent sales',
     viewAll: 'View all',
     invoice: 'Invoice',
@@ -10,6 +11,7 @@ Object.assign(text.en, {
     toDate: 'To',
     applyFilters: 'Apply',
     searchSales: 'Search invoice, customer, or cashier',
+    searchOwnSales: 'Search invoice or customer',
     noSales: 'No sales found for these filters.',
     loading: 'Loading...',
     showing: 'Showing',
@@ -20,6 +22,7 @@ Object.assign(text.en, {
 });
 Object.assign(text.bn, {
     salesHistory: 'বিক্রয় ইতিহাস',
+    mySales: 'আমার বিক্রয়',
     recentSales: 'সাম্প্রতিক বিক্রয়',
     viewAll: 'সব দেখুন',
     invoice: 'ইনভয়েস',
@@ -30,6 +33,7 @@ Object.assign(text.bn, {
     toDate: 'শেষ',
     applyFilters: 'প্রয়োগ করুন',
     searchSales: 'ইনভয়েস, গ্রাহক বা ক্যাশিয়ার খুঁজুন',
+    searchOwnSales: 'ইনভয়েস বা গ্রাহক খুঁজুন',
     noSales: 'এই ফিল্টারে কোনো বিক্রয় নেই।',
     loading: 'লোড হচ্ছে...',
     showing: 'দেখানো হচ্ছে',
@@ -55,7 +59,8 @@ function salesHistoryDate(value) {
 
 function salesTableRows(sales, includeDetails = false) {
     if (!sales.length) return `<p class="empty">${t('noSales')}</p>`;
-    return `<div class="table-wrap"><table><thead><tr><th>${t('invoice')}</th><th>${t('dateTime')}</th>${includeDetails ? `<th>${t('cashier')}</th><th>${t('customer')}</th>` : ''}<th>${t('total')}</th><th>${t('payment')}</th></tr></thead><tbody>${sales.map(sale => `<tr><td>${esc(sale.invoice_number)}</td><td>${esc(salesHistoryDate(sale.created_at))}</td>${includeDetails ? `<td>${esc(sale.cashier_name)}</td><td>${esc(sale.customer_name || '—')}</td>` : ''}<td>${money(sale.total_amount)}</td><td>${esc(sale.payment_method)}</td></tr>`).join('')}</tbody></table></div>`;
+    const includeCashier = includeDetails && state.user?.role !== 'CASHIER';
+    return `<div class="table-wrap"><table><thead><tr><th>${t('invoice')}</th><th>${t('dateTime')}</th>${includeCashier ? `<th>${t('cashier')}</th>` : ''}${includeDetails ? `<th>${t('customer')}</th>` : ''}<th>${t('total')}</th><th>${t('payment')}</th></tr></thead><tbody>${sales.map(sale => `<tr><td>${esc(sale.invoice_number)}</td><td>${esc(salesHistoryDate(sale.created_at))}</td>${includeCashier ? `<td>${esc(sale.cashier_name)}</td>` : ''}${includeDetails ? `<td>${esc(sale.customer_name || '—')}</td>` : ''}<td>${money(sale.total_amount)}</td><td>${esc(sale.payment_method)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 const dashboardWithoutRecentSales = dashboard;
@@ -126,20 +131,19 @@ async function loadSalesHistory(page = 0) {
 }
 
 async function salesHistory() {
-    if (!state.user || state.user.role === 'CASHIER') {
+    if (!state.user) {
         state.view = 'dashboard';
         return renderWithoutSalesHistory();
     }
 
-    document.querySelectorAll('.nav-item').forEach(item => {
-        item.classList.toggle('active', item.dataset.view === state.view);
-    });
-    layout(t('salesHistory'), `
+    const cashierView = state.user.role === 'CASHIER';
+    const searchLabel = t(cashierView ? 'searchOwnSales' : 'searchSales');
+    layout(t(cashierView ? 'mySales' : 'salesHistory'), `
         <section class="card">
             <form id="sales-history-filters" class="toolbar">
                 <label class="field">${t('fromDate')}<input id="sales-history-from" type="date" required></label>
                 <label class="field">${t('toDate')}<input id="sales-history-to" type="date" required></label>
-                <label class="field sales-history-search">${t('searchSales')}<input id="sales-history-search" type="search" maxlength="100" placeholder="${t('searchSales')}"></label>
+                <label class="field sales-history-search">${searchLabel}<input id="sales-history-search" type="search" maxlength="100" placeholder="${searchLabel}"></label>
                 <button class="button primary" type="submit">${t('applyFilters')}</button>
             </form>
             <div id="sales-history-results" aria-live="polite"></div>

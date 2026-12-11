@@ -29,6 +29,10 @@
         display: none !important;
     }
 
+    #sales-history-nav.cashier-sales-nav {
+        display: block !important;
+    }
+
     .brand .theme-toggle {
         display: none;
     }
