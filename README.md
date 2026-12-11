@@ -2,6 +2,26 @@
 
 Bhandar is a Java OOP web-based inventory management system for product management, stock control, billing, reporting, and role-based access.
 
+## Screenshots
+
+All screenshots use demo data for illustration only. They do not represent the original product's live data or any real store, inventory, customer, or sales records.
+
+### Dashboard
+
+![Bhandar dashboard in dark mode](docs/screenshots/dashboard-dark.png)
+
+### Inventory
+
+![Bhandar inventory in dark mode](docs/screenshots/inventory-dark.png)
+
+### Billing
+
+![Bhandar billing screen in dark mode](docs/screenshots/billing-dark.png)
+
+### First-run setup
+
+![Bhandar first-run setup screen in dark mode](docs/screenshots/first-run-setup.png)
+
 ## User Manual
 
 Download or view the [Bhandar User Manual PDF](docs/Bhandar%20User%20Manual.pdf). The editable print-ready source is [user-manual.html](docs/user-manual.html).
